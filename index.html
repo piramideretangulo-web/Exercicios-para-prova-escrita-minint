@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SITE INDEPENDENTE DE EXERCÍCIOS PARA PROVA ESCRITA DO MININT ANGOLA</title>
+<style>
+  :root { --azul-escuro:#0b2a5b; --azul:#1565c0; --azul-claro:#e3f0ff; --azul-medio:#90caf9; --branco:#fff; --texto:#1a2b45; --verde:#2e7d32; --vermelho:#c62828; --sombra:0 6px 18px rgba(11,42,91,.15); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { min-height:100%; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:linear-gradient(160deg,#eaf4ff 0%,#d2e8ff 100%); color:var(--texto); line-height:1.5; }
+  header { background:linear-gradient(135deg,var(--azul-escuro),var(--azul)); color:var(--branco); padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 20px; text-align:center; box-shadow:var(--sombra); }
+  header h1 { font-size:clamp(1.05rem,2.6vw,1.6rem); letter-spacing:.5px; }
+  header p { opacity:.9; font-size:.9rem; margin-top:6px; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 30px); }
+  .oculto { display:none !important; }
+  .cartoes { display:grid; grid-template-columns:1fr; gap:16px; margin-top:10px; }
+  @media(min-width:700px){ .cartoes{grid-template-columns:1fr 1fr;} }
+  .cartao { background:var(--branco); border-radius:16px; padding:24px 20px; box-shadow:var(--sombra); border-top:6px solid var(--azul); cursor:pointer; transition:transform .15s; text-align:left; border-left:none; border-right:none; border-bottom:none; font:inherit; color:inherit; width:100%; }
+  .cartao:hover,.cartao:focus-visible{transform:translateY(-3px); outline:none;}
+  .cartao .icone{font-size:2rem;}
+  .cartao h2{color:var(--azul-escuro); font-size:1.2rem; margin:8px 0 4px;}
+  .cartao p{font-size:.92rem; color:#4a5d78;}
+  .cartao .badge{display:inline-block; margin-top:12px; background:var(--azul-claro); color:var(--azul-escuro); padding:4px 10px; border-radius:999px; font-size:.8rem; font-weight:600;}
+  .aviso{margin-top:22px; background:var(--branco); border-left:5px solid var(--azul); padding:14px 16px; border-radius:10px; font-size:.9rem; box-shadow:var(--sombra);}
+  .painel{background:var(--branco); border-radius:16px; padding:22px 18px; box-shadow:var(--sombra);}
+  .topo-quiz{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+  .btn-voltar{background:none; border:2px solid var(--azul); color:var(--azul); padding:6px 14px; border-radius:8px; cursor:pointer; font:inherit; font-weight:600;}
+  .btn-voltar:hover{background:var(--azul-claro);}
+  .contador{font-weight:700; color:var(--azul-escuro);}
+  .barra{height:10px; background:var(--azul-claro); border-radius:999px; overflow:hidden; margin-bottom:18px;}
+  .barra-preenchida{height:100%; width:0%; background:linear-gradient(90deg,var(--azul),var(--azul-escuro)); transition:width .3s;}
+  .pergunta{font-size:clamp(1.02rem,2.4vw,1.2rem); font-weight:600; color:var(--azul-escuro); margin-bottom:16px;}
+  .opcoes{display:grid; gap:10px;}
+  .opcao{background:var(--branco); border:2px solid var(--azul-medio); border-radius:12px; padding:13px 14px; text-align:left; font:inherit; color:var(--texto); cursor:pointer; transition:background .15s, border-color .15s; width:100%;}
+  .opcao:hover:not(:disabled){background:var(--azul-claro); border-color:var(--azul);}
+  .opcao:disabled{cursor:default;}
+  .opcao.correta{background:#e8f5e9; border-color:var(--verde); color:var(--verde); font-weight:600;}
+  .opcao.errada{background:#ffebee; border-color:var(--vermelho); color:var(--vermelho);}
+  .explicacao{margin-top:16px; padding:12px 14px; border-radius:10px; background:var(--azul-claro); font-size:.94rem;}
+  .explicacao strong{color:var(--azul-escuro);}
+  .acoes{margin-top:18px; display:flex; justify-content:flex-end;}
+  .btn-principal{background:linear-gradient(135deg,var(--azul),var(--azul-escuro)); color:var(--branco); border:none; padding:12px 22px; border-radius:10px; font:inherit; font-weight:700; cursor:pointer; box-shadow:var(--sombra);}
+  .btn-principal:hover{filter:brightness(1.08);}
+  .btn-principal:disabled{opacity:.45; cursor:not-allowed; box-shadow:none;}
+  .resultado{text-align:center; padding:10px 0;}
+  .resultado .pontuacao{font-size:clamp(2.4rem,8vw,3.6rem); font-weight:800; color:var(--azul-escuro);}
+  .resultado .mensagem{font-size:1.1rem; margin:10px 0 22px;}
+  .resultado .acoes-finais{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .btn-secundario{background:var(--branco); color:var(--azul-escuro); border:2px solid var(--azul); padding:11px 20px; border-radius:10px; font:inherit; font-weight:700; cursor:pointer;}
+  .btn-secundario:hover{background:var(--azul-claro);}
+  footer{text-align:center; font-size:.8rem; color:#53677f; padding:0 16px 24px;}
+  .campo{display:grid; gap:6px; margin-bottom:14px;}
+  .campo label{font-weight:600; color:var(--azul-escuro); font-size:.92rem;}
+  .campo input,.campo textarea{font:inherit; padding:11px 12px; border:2px solid var(--azul-medio); border-radius:10px; color:var(--texto); background:var(--branco);}
+  .campo input:focus,.campo textarea:focus{outline:none; border-color:var(--azul);}
+  .auth h2{color:var(--azul-escuro); font-size:1.3rem; margin-bottom:4px;}
+  .auth .sub{font-size:.92rem; color:#4a5d78; margin-bottom:18px;}
+  .auth .acoes{justify-content:stretch; margin-top:4px;}
+  .auth .btn-principal{width:100%;}
+  .auth-troca{margin-top:14px; text-align:center;}
+  .erro{color:var(--vermelho); background:#ffebee; padding:10px 12px; border-radius:8px; font-size:.9rem; margin-bottom:14px;}
+  .btn-link{background:none; border:none; color:var(--azul); font:inherit; font-weight:600; cursor:pointer; text-decoration:underline; padding:4px;}
+  .sessao{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--branco); padding:10px 14px; border-radius:12px; box-shadow:var(--sombra); margin-bottom:14px; font-size:.92rem;}
+  .controlos-voz{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn-voz{background:var(--azul-claro); color:var(--azul-escuro); border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font:inherit; font-size:.85rem; font-weight:600;}
+  .btn-voz:hover{background:var(--azul-medio);}
+  .btn-voz[aria-pressed="false"]{opacity:.7;}
+  .conta{text-align:center;}
+  .conta h2{color:var(--azul-escuro); font-size:1.4rem; margin-bottom:6px;}
+  .conta .sub{font-size:.95rem; color:#4a5d78;}
+  .cartoes-conta{display:grid; grid-template-columns:1fr; gap:16px; margin-top:16px;}
+  @media(min-width:700px){.cartoes-conta{grid-template-columns:1fr 1fr;}}
+  .acoes-conta{text-align:center; margin-top:18px;}
+  .lista{list-style:none; margin-top:12px; display:grid; gap:10px;}
+  .item-lista{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--azul-claro); padding:10px 12px; border-radius:10px; font-size:.92rem;}
+  .admin-filtros{margin-top:14px;}
+  .admin-filtros input{width:100%; font:inherit; padding:11px 12px; border:2px solid var(--azul-medio); border-radius:10px; color:var(--texto); background:var(--branco);}
+  .admin-filtros input:focus{outline:none; border-color:var(--azul);}
+  .admin-dados{min-width:220px;}
+  .admin-dados strong{color:var(--azul-escuro);}
+  .admin-aviso{margin-top:12px; color:#4a5d78; font-size:.84rem;}
+  .botao-chat-email{display:none; position:fixed; right:max(18px,env(safe-area-inset-right,0px)); bottom:max(18px,env(safe-area-inset-bottom,0px)); z-index:2147483000; align-items:center; gap:9px; padding:13px 18px; border:0; border-radius:999px; background:#1565c0; color:#fff; font:inherit; font-weight:700; box-shadow:0 6px 20px rgba(11,42,91,.3); cursor:pointer;}
+  .botao-chat-email.visivel{display:inline-flex;}
+  .botao-chat-email:hover,.botao-chat-email:focus-visible{background:#0b2a5b; outline:3px solid #90caf9;}
+  .botao-chat-email .icone-chat{font-size:1.2rem; line-height:1;}
+  @media(max-width:420px){.botao-chat-email{right:12px; bottom:max(12px,env(safe-area-inset-bottom,0px)); padding:12px 15px;}}
+  .btn-pequeno{padding:8px 12px; font-size:.85rem; box-shadow:none;}
+  .painel-espaco{margin-top:16px;}
+  .dados-pagamento{text-align:left; background:var(--azul-claro); border:1px solid var(--azul-medio); border-radius:12px; padding:12px 14px; margin:12px 0 14px;}
+  .dados-pagamento:empty{display:none;}
+  .dados-pagamento h4{color:var(--azul-escuro); margin-bottom:6px; font-size:1rem;}
+  .dados-pagamento .linha-pag{padding:4px 0; font-size:.95rem; word-break:break-word;}
+  .dados-pagamento .linha-pag strong{color:var(--azul-escuro);}
+  .status-firebase{font-size:.9rem; padding:10px 12px; border-radius:8px; background:#f5f5f5; margin:10px 0; word-break:break-all;}
+  .status-firebase.ok{background:#e8f5e9; color:var(--verde);}
+  .status-firebase.erro{background:#ffebee; color:var(--vermelho);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SITE INDEPENDENTE DE EXERCÍCIOS PARA PROVA ESCRITA DO MININT ANGOLA</h1>
+  <p>Pratique, teste os seus conhecimentos e melhore a sua pontuação</p>
+</header>
+
+<main>
+  <section id="ecra-inicio">
+    <div class="sessao oculto" id="sessao">
+      <span id="sessao-nome"></span>
+      <div>
+        <button class="btn-link oculto" id="atalho-admin" onclick="mostrarAdmin()">Abrir painel administrativo</button>
+        <button class="btn-link" onclick="terminarSessao()">Terminar sessão</button>
+      </div>
+    </div>
+    <div class="cartoes">
+      <button class="cartao" onclick="iniciarQuiz('policia')">
+        <div class="icone">👮</div>
+        <h2>Quiz: Perguntas da Polícia</h2>
+        <p>Direitos, deveres, princípios de atuação policial e ética profissional.</p>
+        <span class="badge" id="badge-policia"></span>
+      </button>
+      <button class="cartao" onclick="iniciarQuiz('cultura')">
+        <div class="icone">🇦🇴</div>
+        <h2>Quiz: Cultura Geral de Angola</h2>
+        <p>História, geografia, símbolos, cultura e curiosidades sobre Angola.</p>
+        <span class="badge" id="badge-cultura"></span>
+      </button>
+    </div>
+    <div class="aviso">
+      <strong>Nota:</strong> Estas perguntas são de treino e não substituem o material oficial do MININT.
+    </div>
+  </section>
+
+  <section id="ecra-quiz" class="oculto">
+    <div class="painel">
+      <div class="topo-quiz">
+        <button class="btn-voltar" onclick="voltarInicio()">← Início</button>
+        <span class="contador" id="contador"></span>
+        <div class="controlos-voz">
+          <button class="btn-voz" id="btn-ouvir" onclick="ouvirPergunta()">🔊 Ouvir</button>
+          <button class="btn-voz" id="btn-voz" aria-pressed="true" onclick="alternarVoz()">Voz ligada</button>
+        </div>
+      </div>
+      <div class="barra"><div class="barra-preenchida" id="barra"></div></div>
+      <p class="pergunta" id="pergunta"></p>
+      <div class="opcoes" id="opcoes"></div>
+      <div class="explicacao oculto" id="explicacao"></div>
+      <div class="acoes">
+        <button class="btn-principal" id="btn-seguinte" onclick="proximaPergunta()" disabled>Seguinte →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ecra-resultado" class="oculto">
+    <div class="painel resultado">
+      <p>A sua pontuação:</p>
+      <div class="pontuacao" id="pontuacao"></div>
+      <p class="mensagem" id="mensagem"></p>
+      <div class="acoes-finais">
+        <button class="btn-principal" id="btn-repetir">Repetir quiz</button>
+        <button class="btn-secundario" onclick="voltarConta()">Escolher outro quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ecra-limite" class="oculto">
+    <div class="painel resultado">
+      <div class="icone" style="font-size:2.4rem;" aria-hidden="true">🔒</div>
+      <h2 style="color:var(--azul-escuro); margin:6px 0 10px;">Terminou as 12 perguntas gratuitas</h2>
+      <p>A sua pontuação:</p>
+      <div class="pontuacao" id="limite-pontuacao"></div>
+      <p class="mensagem" id="limite-mensagem">Para desbloquear todas as perguntas, solicite o pagamento para apoiar o projeto.</p>
+      <div class="dados-pagamento" id="dados-pagamento-limite"></div>
+      <div class="acoes-finais">
+        <button class="btn-principal" type="button" onclick="solicitarPagamentoEmail()">💳 Solicitar pagamento</button>
+        <button class="btn-secundario" type="button" onclick="voltarConta()">Voltar</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ecra-auth" class="oculto">
+    <div class="painel auth">
+      <h2 id="auth-titulo">Criar conta</h2>
+      <p class="sub" id="auth-sub">Registe-se para poder usar os quizzes.</p>
+      <p class="erro oculto" id="auth-erro"></p>
+      <div class="campo" id="campo-nome"><label for="auth-nome">Nome</label><input id="auth-nome" type="text" autocomplete="name"></div>
+      <div class="campo"><label for="auth-numero">Número angolano (telemóvel)</label><input id="auth-numero" type="tel" inputmode="numeric" placeholder="9XX XXX XXX" autocomplete="tel"></div>
+      <div class="campo"><label for="auth-senha">Senha</label><input id="auth-senha" type="password"></div>
+      <div class="acoes"><button class="btn-principal" id="auth-btn" onclick="submeterAuth()">Registar e continuar</button></div>
+      <p class="auth-troca"><button class="btn-link" id="auth-troca" onclick="alternarAuth()">Já tenho conta — entrar</button></p>
+      <p class="auth-troca"><button class="btn-link" onclick="voltarInicio()">← Voltar</button></p>
+    </div>
+  </section>
+
+  <section id="ecra-conta" class="oculto">
+    <div class="painel conta">
+      <h2 id="conta-titulo">Olá!</h2>
+      <p class="sub" id="conta-dados"></p>
+      <p class="sub" style="margin-top:10px;">Escolha o quiz que quer exercitar:</p>
+    </div>
+    <div class="acoes-conta"></div>
+    <div class="cartoes-conta">
+      <button class="cartao" onclick="iniciarQuiz('policia')"><div class="icone">👮</div><h2>Quiz: Perguntas da Polícia</h2><p>12 perguntas gratuitas. O conjunto completo fica disponível após aprovação do pagamento.</p></button>
+      <button class="cartao" onclick="iniciarQuiz('cultura')"><div class="icone">🇦🇴</div><h2>Quiz: Cultura Geral de Angola</h2><p>12 perguntas gratuitas. O conjunto completo fica disponível após aprovação do pagamento.</p></button>
+    </div>
+    <div class="painel painel-espaco" id="painel-pagamento">
+      <h3>Desbloquear acesso completo</h3>
+      <p class="sub" style="margin:8px 0 14px;">As primeiras 12 perguntas de cada quiz são gratuitas. Faça o pagamento e envie abaixo o valor pago e a referência.</p>
+      <div class="dados-pagamento" id="dados-pagamento-conta"></div>
+      <p id="pagamento-estado" class="sub" role="status" style="margin-bottom:12px;"></p>
+      <div id="form-pagamento">
+        <div class="campo"><label for="pagamento-valor">Valor pago (AOA)</label><input id="pagamento-valor" type="number" min="1" step="1" inputmode="numeric" placeholder="Valor transferido"></div>
+        <div class="campo"><label for="pagamento-referencia">Referência ou comprovativo</label><textarea id="pagamento-referencia" rows="3" maxlength="500" placeholder="Introduza a referência"></textarea></div>
+        <button class="btn-principal" type="button" onclick="enviarPedidoPagamento()">Enviar para aprovação</button>
+      </div>
+      <p class="admin-aviso">O envio é um pedido de validação, não confirma o pagamento.</p>
+    </div>
+    <div class="acoes-conta"><button class="btn-link" onclick="terminarSessao()">Terminar sessão</button></div>
+  </section>
+
+  <section id="ecra-admin" class="oculto">
+    <div class="painel conta">
+      <h2>Painel administrativo</h2>
+      <p class="sub">Conta: +244 949 097 324</p>
+      <p class="sub" style="font-weight:700; margin-top:8px;">Utilizadores registados</p>
+      <p class="sub">Total sincronizado via Firebase: <strong id="admin-total">0</strong></p>
+      <div class="campo admin-filtros">
+        <label for="admin-pesquisa">Pesquisar por nome ou número</label>
+        <input id="admin-pesquisa" type="search" placeholder="Ex.: nome ou 9XX XXX XXX" oninput="renderAdmin()" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="painel painel-espaco">
+      <h3 class="conta">Estado da sincronização Firebase</h3>
+      <p class="sub" style="margin:8px 0 4px; word-break:break-all;">URL: <code id="fb-url"></code></p>
+      <div id="firebase-status" class="status-firebase">A verificar...</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button class="btn-secundario btn-pequeno" type="button" onclick="diagnosticarFirebase()">🔍 Testar ligação</button>
+        <button class="btn-principal btn-pequeno" type="button" onclick="forcarSincronizacaoFirebase()">↻ Forçar sincronização</button>
+      </div>
+    </div>
+
+    <div class="painel painel-espaco">
+      <h3 class="conta">Dados de pagamento (visíveis aos utilizadores)</h3>
+      <div class="campo"><label for="cfg-preco">Valor a pagar (AOA)</label><input id="cfg-preco" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 2000"></div>
+      <div class="campo"><label for="cfg-iban">IBAN de destino</label><input id="cfg-iban" type="text" maxlength="60" autocomplete="off" placeholder="AO06 ..."></div>
+      <div class="campo"><label for="cfg-paypay-entidade">PayPay: entidade</label><input id="cfg-paypay-entidade" type="text" maxlength="40" autocomplete="off"></div>
+      <div class="campo"><label for="cfg-paypay-ref">PayPay: referência</label><input id="cfg-paypay-ref" type="text" maxlength="40" autocomplete="off"></div>
+      <div class="campo"><label for="cfg-unitel-entidade">Unitel Money: entidade</label><input id="cfg-unitel-entidade" type="text" maxlength="40" autocomplete="off"></div>
+      <div class="campo"><label for="cfg-unitel-ref">Unitel Money: referência</label><input id="cfg-unitel-ref" type="text" maxlength="40" autocomplete="off"></div>
+      <button class="btn-principal" type="button" onclick="guardarConfigPagamento()">Guardar dados de pagamento</button>
+      <p id="cfg-estado" class="sub" role="status" style="margin-top:10px;"></p>
+    </div>
+
+    <div class="painel painel-espaco">
+      <div class="topo-quiz">
+        <h3 class="conta">Utilizadores encontrados: <span id="admin-encontrados">0</span></h3>
+        <button class="btn-secundario" onclick="renderAdmin()">↻ Atualizar lista</button>
+      </div>
+      <ul class="lista" id="admin-lista"></ul>
+    </div>
+
+    <div class="painel painel-espaco">
+      <h3 class="conta">Pedidos de pagamento para análise</h3>
+      <ul class="lista" id="admin-pagamentos"></ul>
+    </div>
+
+    <div class="acoes-conta">
+      <button class="btn-link" onclick="voltarInicio()">← Início</button>
+      <button class="btn-link" onclick="terminarSessao()">Terminar sessão</button>
+    </div>
+  </section>
+</main>
+
+<button id="botao-chat-email" class="botao-chat-email" type="button" onclick="abrirEmailAdministracao()" aria-label="Enviar email à administração">
+  <span class="icone-chat" aria-hidden="true">✉</span><span>Chat com a administração</span>
+</button>
+<footer>Site independente de estudo. Não é um site oficial do MININT.</footer>
+
+<script>
+const perguntasPolicia = [
+  { pergunta: "Qual é o princípio fundamental que deve orientar a atuação de um agente da Polícia?", opcoes: ["O uso da força como primeiro recurso", "O respeito pela lei e pelos direitos humanos", "A autoridade pessoal acima da lei", "A obediência cega às ordens superiores"], resposta: 1, explicacao: "A atuação policial deve sempre respeitar a lei e os direitos fundamentais." },
+  { pergunta: "Ao efetuar uma detenção, o agente deve, em regra:", opcoes: ["Esperar que o detido confesse", "Informar o detido dos motivos da detenção", "Retirar todos os bens do detido", "Não comunicar nada à família"], resposta: 1, explicacao: "O detido tem direito a ser informado dos motivos da detenção." },
+  { pergunta: "O princípio da presunção de inocência significa que:", opcoes: ["O suspeito é culpado até provar a sua inocência", "Qualquer pessoa é considerada inocente até decisão judicial definitiva", "A polícia decide quem é culpado", "O suspeito não tem direito a defesa"], resposta: 1, explicacao: "Toda a pessoa é inocente até decisão judicial transitada em julgado." },
+  { pergunta: "O uso da força pela polícia deve obedecer ao princípio de:", opcoes: ["Vingança", "Proporcionalidade e necessidade", "Rapidez a qualquer custo", "Intimidação pública"], resposta: 1, explicacao: "A força deve ser proporcional e necessária." },
+  { pergunta: "Um agente que recebe uma ordem claramente ilegal deve:", opcoes: ["Cumpri-la sem questionar", "Recusar-se e comunicar aos superiores", "Cumpri-la e esquecer", "Executá-la se o superior insistir"], resposta: 1, explicacao: "Nenhum agente é obrigado a cumprir ordens manifestamente ilegais." },
+  { pergunta: "A condução do detido perante a autoridade judicial deve ocorrer:", opcoes: ["Quando a polícia tiver tempo", "Dentro do prazo legal fixado na Constituição e na lei", "Após um mês de detenção", "Nunca, se o detido for pobre"], resposta: 1, explicacao: "A lei fixa prazos máximos para apresentação ao juiz." },
+  { pergunta: "A polícia de proximidade com a comunidade serve para:", opcoes: ["Aumentar o medo", "Criar confiança e prevenir o crime", "Substituir os tribunais", "Controlar atividades políticas"], resposta: 1, explicacao: "A proximidade aumenta a confiança e previne o crime." },
+  { pergunta: "Durante uma revista a uma pessoa, o agente deve:", opcoes: ["Agir sem justificação", "Ter fundamento legal e respeitar a dignidade", "Revistar em público", "Apreender tudo"], resposta: 1, explicacao: "A revista deve ter fundamento legal e respeitar a dignidade." },
+  { pergunta: "O sigilo profissional do agente refere-se a:", opcoes: ["Vender informações", "Não divulgar informações sem autorização", "Esconder crimes de colegas", "Falar só com superiores"], resposta: 1, explicacao: "Informações em serviço devem ser tratadas com reserva." },
+  { pergunta: "Quando um cidadão apresenta queixa, o agente deve:", opcoes: ["Ignorar se pouco importante", "Registar e encaminhar devidamente", "Pedir para voltar outro dia", "Recomendar resolver sozinho"], resposta: 1, explicacao: "Toda queixa deve ser registada e encaminhada." },
+  { pergunta: "A conduta ética do polícia caracteriza-se por:", opcoes: ["Imparcialidade, integridade e respeito", "Favorecimento a amigos", "Aceitar presentes", "Atuar por interesses pessoais"], resposta: 0, explicacao: "Integridade, imparcialidade e respeito são pilares da ética." },
+  { pergunta: "Em flagrante delito, qualquer pessoa pode:", opcoes: ["Agredir o suspeito", "Deter e entregar de imediato à autoridade", "Ficar com os bens", "Fazer justiça pelas próprias mãos"], resposta: 1, explicacao: "A detenção é permitida, entregando o detido de imediato às autoridades." },
+  { pergunta: "A Polícia Nacional de Angola deve servir:", opcoes: ["Apenas o Governo", "Os cidadãos, garantindo ordem e segurança", "Apenas grandes empresas", "Só zonas urbanas"], resposta: 1, explicacao: "A polícia existe para proteger pessoas e bens." },
+  { pergunta: "O que é o Ministério do Interior?", opcoes: ["Departamento responsável pela agricultura", "Departamento auxiliar do Presidente responsável pela segurança interna", "Órgão judicial penal", "Órgão eleitoral"], resposta: 1, explicacao: "O MININT é responsável pela segurança interna." },
+  { pergunta: "Qual diploma aprova o Estatuto Orgânico do MININT?", opcoes: ["Lei n.º 12/18", "Decreto Executivo n.º 32/18", "Decreto Presidencial n.º 32/18, de 7 de Fevereiro", "Decreto Presidencial n.º 23/16"], resposta: 2, explicacao: "Decreto Presidencial n.º 32/18, de 7 de Fevereiro." },
+  { pergunta: "Quais são os serviços executivos directos do MININT?", opcoes: ["Polícia Nacional, Saúde e Educação", "SIC, Fiscal e Alfândega", "Gabinete Jurídico e Inspecção", "Polícia Nacional, SIC, SME, Serviço Penitenciário e Serviço de Protecção Civil e Bombeiros"], resposta: 3, explicacao: "PNA, SIC, SME, Serviço Penitenciário e Protecção Civil e Bombeiros." },
+  { pergunta: "Função principal da Polícia Nacional?", opcoes: ["Garantir a ordem pública, segurança, tranquilidade e prevenção da criminalidade", "Cobrar impostos", "Gerir a saúde", "Organizar o recenseamento"], resposta: 0, explicacao: "Garantir a ordem pública e a segurança dos cidadãos." },
+  { pergunta: "Função principal do SIC?", opcoes: ["Emitir passaportes", "Controlar tráfego", "Investigar crimes e recolher provas", "Administrar prisões"], resposta: 2, explicacao: "Investigar crimes e recolher elementos de prova." },
+  { pergunta: "Função principal do SME?", opcoes: ["Receitas fiscais", "Política migratória e controlo de entradas/saídas", "Combate a incêndios", "Formação policial"], resposta: 1, explicacao: "Executar a política migratória e controlar entradas e saídas." },
+  { pergunta: "Função principal do Serviço Penitenciário?", opcoes: ["Julgar processos", "Cartas de condução", "Fiscalizar comércio", "Política penitenciária e reinserção social"], resposta: 3, explicacao: "Executar a política penitenciária e promover a reinserção." },
+  { pergunta: "Função principal do Serviço de Protecção Civil e Bombeiros?", opcoes: ["Construção civil", "Escolas técnicas", "Prevenir e responder a incêndios, acidentes e calamidades", "Água para consumo"], resposta: 2, explicacao: "Prevenir e responder a incêndios, acidentes e calamidades." },
+  { pergunta: "Quem dirige o Ministério do Interior?", opcoes: ["Presidente da Assembleia", "Ministro do Interior", "Comandante-Geral", "Procurador-Geral"], resposta: 1, explicacao: "O Ministro do Interior." },
+  { pergunta: "Quem coadjuva o Ministro do Interior?", opcoes: ["Secretários de Estado", "Governadores", "Comandantes Municipais", "Juízes do Supremo"], resposta: 0, explicacao: "Os Secretários de Estado." },
+  { pergunta: "O que são órgãos consultivos?", opcoes: ["Executam sentenças", "Cobram multas", "Apoiam decisões e emitem pareceres", "Aprovam leis"], resposta: 2, explicacao: "Apoiam decisões e emitem pareceres." },
+  { pergunta: "Princípios de actuação do MININT incluem:", opcoes: ["Hierarquia absoluta", "Lucro", "Centralização", "Legalidade, interesse público, proporcionalidade e imparcialidade"], resposta: 3, explicacao: "Legalidade, interesse público, proporcionalidade e imparcialidade." },
+  { pergunta: "O MININT é responsável por:", opcoes: ["Política agrícola", "Segurança interna", "Política monetária", "Administração eleitoral"], resposta: 1, explicacao: "Segurança interna." },
+  { pergunta: "Órgão vocacionado para investigação criminal:", opcoes: ["SME", "SIC", "Serviço Penitenciário", "Protecção Civil"], resposta: 1, explicacao: "O SIC." },
+  { pergunta: "Controlo migratório é competência do:", opcoes: ["SME", "Serviço Penitenciário", "Gabinete Jurídico", "Conselho Consultivo"], resposta: 0, explicacao: "Do SME." },
+  { pergunta: "Prevenção e combate a incêndios pertence ao:", opcoes: ["SIC", "SME", "Protecção Civil e Bombeiros", "Logística"], resposta: 2, explicacao: "Protecção Civil e Bombeiros." },
+  { pergunta: "Execução de penas privativas de liberdade pertence ao:", opcoes: ["Serviço Penitenciário", "Comunicação", "Quadros", "Inspecção"], resposta: 0, explicacao: "Serviço Penitenciário." },
+  { pergunta: "Diploma do Estatuto Orgânico da Polícia Nacional?", opcoes: ["Lei n.º 15/19", "Decreto Executivo n.º 52/19", "Decreto Presidencial n.º 152/19, de 15 de Maio", "Decreto Presidencial n.º 51/16"], resposta: 2, explicacao: "Decreto Presidencial n.º 152/19." },
+  { pergunta: "Natureza da Polícia Nacional?", opcoes: ["Força militarizada, uniformizada, armada, apartidária e permanente", "Órgão civil temporário", "Empresa privada", "Organização partidária"], resposta: 0, explicacao: "Força militarizada, apartidária e permanente." },
+  { pergunta: "Quem dirige a Polícia Nacional?", opcoes: ["Ministro do Interior", "Comandante-Geral", "Director do SIC", "Presidente do Conselho Superior"], resposta: 1, explicacao: "O Comandante-Geral." },
+  { pergunta: "Perante quem responde o Comandante-Geral?", opcoes: ["Assembleia e Supremo", "Conselho de Comandantes", "PGR", "Ministro do Interior e Comandante-em-Chefe"], resposta: 3, explicacao: "Ministro do Interior e Comandante-em-Chefe." },
+  { pergunta: "Missão principal da Polícia Nacional?", opcoes: ["Cobrar taxas", "Garantir legalidade democrática, ordem, tranquilidade e segurança", "Gerir património", "Organizar eleições"], resposta: 1, explicacao: "Garantir legalidade, ordem e tranquilidade públicas." },
+  { pergunta: "A Polícia Nacional integra que Ministério?", opcoes: ["Defesa", "Justiça", "Administração do Território", "Interior"], resposta: 3, explicacao: "O Ministério do Interior." },
+  { pergunta: "Órgãos de conselho da PNA:", opcoes: ["Conselho Geral, Conselho Superior de Polícia, Conselho Superior de Quadros, Conselho Superior de Justiça e Disciplina e Conselho de Comandantes", "Conselho de Ministros", "Conselho Nacional de Educação", "Conselho da Magistratura"], resposta: 0, explicacao: "Conselho Geral, Conselho Superior de Polícia, de Quadros, de Justiça e Disciplina e de Comandantes." },
+  { pergunta: "Função da Inspecção Geral?", opcoes: ["Cobrar impostos", "Julgar agentes", "Inspecionar, fiscalizar, avaliar e controlar a PNA", "Formar quadros"], resposta: 2, explicacao: "Inspeciona, fiscaliza, avalia e controla a PNA." },
+  { pergunta: "Função da Direcção de Trânsito?", opcoes: ["Construir estradas", "Passaportes", "Prisões", "Regular, fiscalizar e controlar o trânsito"], resposta: 3, explicacao: "Regular, fiscalizar e controlar o trânsito rodoviário." },
+  { pergunta: "Função dos Comandos Provinciais?", opcoes: ["Dirigir a PNA a nível nacional", "Representar e executar a PNA nas províncias", "Legislar", "Julgar crimes"], resposta: 1, explicacao: "Representar e executar a PNA ao nível das províncias." },
+  { pergunta: "A Polícia Nacional é apartidária significa que:", opcoes: ["Não serve partidos nem interesses privados; serve o Estado e os cidadãos", "Apoia o partido no poder", "Agentes podem filiar-se em partidos", "Só atua em eleições"], resposta: 0, explicacao: "Serve o Estado, a Constituição e os cidadãos." },
+  { pergunta: "A Polícia Nacional é militarizada significa que:", opcoes: ["Usa farda militar civil", "Pertence às FAA", "Sem regras de comando", "Tem organização baseada em hierarquia, disciplina, comando e subordinação"], resposta: 3, explicacao: "Organização baseada em hierarquia e disciplina." },
+  { pergunta: "Função da Polícia de Intervenção Rápida?", opcoes: ["Fiscalizar construções", "Gerir investigação", "Atuar em situações de ordem pública com resposta rápida", "Censos"], resposta: 2, explicacao: "Atua em situações que exigem resposta rápida." },
+  { pergunta: "Função da Polícia de Guarda Fronteira?", opcoes: ["Proteger e fiscalizar fronteiras", "Comércio externo", "Refugiados", "Vistos de trabalho"], resposta: 0, explicacao: "Proteger e fiscalizar fronteiras nacionais." },
+  { pergunta: "Importância dos órgãos de ensino policial?", opcoes: ["Propaganda política", "Substituir tribunais", "Formar, capacitar e aperfeiçoar efectivos da PNA", "Gerir património"], resposta: 2, explicacao: "Formar e capacitar efectivos da PNA." },
+  { pergunta: "Dia da Polícia Nacional e porquê?", opcoes: ["1 de Maio, 1980, Benguela", "28 de Fevereiro, juramento de 383 efectivos em 1976", "11 de Novembro, Independência", "4 de Abril, fundação da PIR"], resposta: 1, explicacao: "28 de Fevereiro, juramento de 383 efectivos em 1976." },
+  { pergunta: "Em que ano a corporação passou a chamar-se Polícia Nacional?", opcoes: ["1976", "1981", "1983", "2002"], resposta: 2, explicacao: "Em 1983." },
+  { pergunta: "O que mudou na organização policial nos anos 1980?", opcoes: ["Polícia extinta", "Dependência das FAA", "Sem investigação", "Estrutura reorganizada com órgãos de investigação integrados"], resposta: 3, explicacao: "Reorganização com integração de órgãos de investigação." },
+  { pergunta: "Evolução da investigação criminal após a independência?", opcoes: ["Várias designações; DNIC em 1981, integrada na PNA em 1993", "Sempre independente", "Entregue ao Serviço Penitenciário", "Extinta em 1981"], resposta: 0, explicacao: "DNIC em 1981, integrada na PNA em 1993." },
+  { pergunta: "PNA e SIC são a mesma instituição?", opcoes: ["Sim, SIC é outro nome da PNA", "Não, SIC é especializado na investigação criminal; PNA tem missão mais ampla", "Sim, SIC foi integrado", "Sim, PNA é o órgão de investigação"], resposta: 1, explicacao: "São órgãos distintos." },
+  { pergunta: "O fim da guerra civil em 2002 encerrou a evolução da PNA?", opcoes: ["Sim, dissolvida", "Sim, sem formação", "Não, continuou a adaptar-se com mudanças de organização, formação e modernização", "Sim, exclusivamente militar"], resposta: 2, explicacao: "Continuou a adaptar-se e modernizar-se." },
+  { pergunta: "Missão geral da PNA segundo Estatuto de 2019?", opcoes: ["Cobrar impostos", "Gerir recursos", "Administrar tribunais", "Defender a legalidade democrática, garantir segurança pública e manter a ordem e tranquilidade"], resposta: 3, explicacao: "Defender a legalidade, segurança e ordem públicas." },
+  { pergunta: "Mudanças legais recentes na corporação?", opcoes: ["Decreto 152/19 e Lei 6/10", "Lei 6/20 (bases gerais) e Lei 10/25 (regime disciplinar)", "Lei 10/20 fiscal", "Lei 6/25 recrutamento"], resposta: 1, explicacao: "Lei 6/20 e Lei 10/25." },
+  { pergunta: "Desafios atuais da Polícia Nacional?", opcoes: ["Extinção", "Reduzir escolas", "Formação, modernização, condições de trabalho, combate à corrupção", "Eliminar forças de intervenção"], resposta: 2, explicacao: "Formação, modernização e combate à corrupção." },
+  { pergunta: "Um dos primeiros comandantes-gerais após a independência?", opcoes: ["Tetembua (1979-1981)", "Santana André Pitra (Petroff), 1975-1979", "Fernando Torres Vaz, 1981-1983", "Paulo Gaspar de Almeida, 2018-2022"], resposta: 1, explicacao: "Santana André Pitra (Petroff), entre 1975 e 1979." },
+  { pergunta: "Como se formaram os primeiros quadros?", opcoes: ["Recrutados de Portugal", "A instituição formou efectivos para substituir quadros coloniais", "Só estrangeiros", "Sem formação"], resposta: 1, explicacao: "Formaram efectivos para substituir quadros coloniais." },
+  { pergunta: "Cooperação internacional na formação policial começou:", opcoes: ["Em 2010", "Após 2002", "Logo após a independência com Cuba; Portugal em 1997", "Nunca houve"], resposta: 2, explicacao: "Com Cuba; Portugal em 1997." },
+  { pergunta: "Papel da formação no exterior?", opcoes: ["Apenas atrasos", "Proibiu formação externa", "Só Portugal", "Novas competências; modelo angolano combina experiências"], resposta: 3, explicacao: "Combina várias experiências à realidade nacional." },
+  { pergunta: "Quem sucedeu Santana André Pitra?", opcoes: ["Ambrósio de Lemos", "João Arnaldo Saraiva de Carvalho (Tetembua)", "Paulo Gaspar", "Santana"], resposta: 1, explicacao: "Tetembua, 1979-1981." },
+  { pergunta: "Comandantes após a guerra civil?", opcoes: ["Paulo Gaspar", "Fernando Torres", "José Alfredo (Ekuikui) 2003-2006 e Ambrósio de Lemos 2006-2017", "Tetembua"], resposta: 2, explicacao: "Ekuikui e Ambrósio de Lemos." },
+  { pergunta: "Comando-geral entre 2018 e 2022?", opcoes: ["Ekuikui", "Ambrósio", "Paulo Gaspar de Almeida", "Santana"], resposta: 2, explicacao: "Paulo Gaspar de Almeida." }
+];
+
+const perguntasCultura = [
+  { pergunta: "Capital de Angola?", opcoes: ["Benguela", "Huambo", "Luanda", "Lubango"], resposta: 2, explicacao: "Luanda." },
+  { pergunta: "Data da independência de Portugal?", opcoes: ["4 de fevereiro de 1961", "11 de novembro de 1975", "1 de dezembro de 1640", "25 de abril de 1974"], resposta: 1, explicacao: "11 de novembro de 1975." },
+  { pergunta: "Moeda oficial?", opcoes: ["Dólar", "Escudo", "Kwanza", "Metical"], resposta: 2, explicacao: "Kwanza (AOA)." },
+  { pergunta: "Primeiro Presidente após independência?", opcoes: ["José Eduardo dos Santos", "Agostinho Neto", "Holden Roberto", "Jonas Savimbi"], resposta: 1, explicacao: "Agostinho Neto." },
+  { pergunta: "Língua oficial?", opcoes: ["Inglês", "Francês", "Português", "Espanhol"], resposta: 2, explicacao: "Português." },
+  { pergunta: "Hino nacional?", opcoes: ["Angola Avante", "Terra Mãe", "Nossa Pátria", "Liberdade"], resposta: 0, explicacao: "«Angola Avante»." },
+  { pergunta: "Rio mais extenso inteiramente angolano?", opcoes: ["Zambeze", "Cuanza", "Okavango", "Congo"], resposta: 1, explicacao: "Rio Cuanza." },
+  { pergunta: "Ritmo angolano conhecido internacionalmente?", opcoes: ["Samba", "Kizomba", "Tango", "Reggae"], resposta: 1, explicacao: "Kizomba." },
+  { pergunta: "Dança tradicional antepassada da kizomba?", opcoes: ["Semba", "Forró", "Merengue", "Bossa nova"], resposta: 0, explicacao: "Semba." },
+  { pergunta: "País que faz fronteira a norte?", opcoes: ["Namíbia", "RDC", "Zâmbia", "Botsuana"], resposta: 1, explicacao: "RDC (e Congo)." },
+  { pergunta: "Montanha mais alta?", opcoes: ["Monte Moco", "Kilimanjaro", "Serra da Leba", "Monte Namibe"], resposta: 0, explicacao: "Monte Moco, Huambo." },
+  { pergunta: "Dia Nacional?", opcoes: ["25 de dezembro", "11 de novembro", "1 de maio", "4 de abril"], resposta: 1, explicacao: "11 de novembro." },
+  { pergunta: "Província de Benguela?", opcoes: ["Benguela", "Cuanza Sul", "Huíla", "Namibe"], resposta: 0, explicacao: "Província de Benguela." },
+  { pergunta: "Angola continua em guerra civil?", opcoes: ["Sim, em todo território", "Sim, no leste", "Não, terminou em 2002", "Não, terminou em 1975"], resposta: 2, explicacao: "Terminou em 2002." },
+  { pergunta: "O que se celebra a 11 de novembro?", opcoes: ["Dia da Paz", "Dia da Independência", "Dia do Trabalhador", "Dia da Mulher"], resposta: 1, explicacao: "Dia da Independência." },
+  { pergunta: "Angola entrou na ONU em:", opcoes: ["1975", "1 de dezembro de 1976", "2002", "1979"], resposta: 1, explicacao: "1 de dezembro de 1976." },
+  { pergunta: "O que aconteceu a 27 de maio de 1977?", opcoes: ["Bicesse", "Revolta de Nito Alves e repressão violenta", "Adesão à CPLP", "Primeira eleição"], resposta: 1, explicacao: "Revolta de Nito Alves." },
+  { pergunta: "Quando morreu Agostinho Neto?", opcoes: ["10 de setembro de 1979, Moscovo", "1977, Luanda", "1976, Lisboa", "2002, Luanda"], resposta: 0, explicacao: "1979, Moscovo." },
+  { pergunta: "Quem assumiu após Agostinho Neto?", opcoes: ["Holden Roberto", "Jonas Savimbi", "José Eduardo dos Santos", "Lopo do Nascimento"], resposta: 2, explicacao: "José Eduardo dos Santos." },
+  { pergunta: "Dia da Paz e Reconciliação Nacional?", opcoes: ["11 de novembro", "4 de abril", "1 de dezembro", "27 de maio"], resposta: 1, explicacao: "4 de abril." },
+  { pergunta: "Sistema presidencial da Constituição de 2010?", opcoes: ["Presidente eleito diretamente", "Cabeça de lista do partido mais votado torna-se Presidente", "Assembleia escolhe", "FAA nomeiam"], resposta: 1, explicacao: "Cabeça de lista do partido mais votado." },
+  { pergunta: "Diversificar a economia significa:", opcoes: ["Aumentar dependência do petróleo", "Desenvolver agricultura, indústria, turismo e serviços", "Fechar fronteiras", "Vender diamantes"], resposta: 1, explicacao: "Desenvolver outros sectores." },
+  { pergunta: "Angola celebrou em 2025:", opcoes: ["25 anos da paz", "50 anos da independência", "20 anos da Constituição", "10 anos da ONU"], resposta: 1, explicacao: "50 anos da independência." },
+  { pergunta: "Quantas províncias desde a nova divisão?", opcoes: ["18", "21", "23", "25"], resposta: 1, explicacao: "21 províncias." },
+  { pergunta: "O que aconteceu ao Cuando Cubango e Moxico?", opcoes: ["Extintas", "Divididas em Cuando e Cubango; Moxico e Moxico Leste", "Unidas", "Passaram à Namíbia"], resposta: 1, explicacao: "Divididas em novas províncias." },
+  { pergunta: "Dia da Paz e Reconciliação?", opcoes: ["11 de novembro", "1 de dezembro", "4 de abril", "27 de maio"], resposta: 2, explicacao: "4 de abril." },
+  { pergunta: "Acordo que preparou a independência?", opcoes: ["Bicesse", "Alvor", "Simulambuco", "Lusaka"], resposta: 1, explicacao: "Acordo de Alvor, 1975." },
+  { pergunta: "Três movimentos nacionalistas?", opcoes: ["MPLA, UNITA e FNLA", "MPLA, FRELIMO e PAIGC", "UNITA, CPLP e FNLA", "MPLA, ONU e FLEC"], resposta: 0, explicacao: "MPLA, UNITA e FNLA." },
+  { pergunta: "Onde foi proclamada a independência?", opcoes: ["Benguela", "Luanda", "Lisboa", "Huambo"], resposta: 1, explicacao: "Luanda." },
+  { pergunta: "Importância do rio Kwanza?", opcoes: ["Separa da Namíbia", "Dá nome à moeda nacional", "É o mais curto", "Não atravessa Angola"], resposta: 1, explicacao: "Dá nome à moeda." },
+  { pergunta: "CPLP significa:", opcoes: ["Comunidade dos Países de Língua Portuguesa", "Conselho dos Países Lusófonos", "Comunidade Política", "Confederação"], resposta: 0, explicacao: "Comunidade dos Países de Língua Portuguesa." },
+  { pergunta: "O que se assinala a 4 de fevereiro?", opcoes: ["Independência de Portugal", "Início da luta armada em 1961", "Fim da guerra civil", "Fundação da ONU"], resposta: 1, explicacao: "Início da luta armada em 1961." },
+  { pergunta: "O que distingue Cabinda geograficamente?", opcoes: ["É uma ilha", "Enclave separado por território da RDC", "Faz fronteira com a Namíbia", "Pertence à Zâmbia"], resposta: 1, explicacao: "Enclave angolano." },
+  { pergunta: "Acordo ligado à presença portuguesa em Cabinda?", opcoes: ["Alvor", "Simulambuco, 1885", "Bicesse", "Berlim"], resposta: 1, explicacao: "Simulambuco, 1885." },
+  { pergunta: "Órgão legislativo principal?", opcoes: ["Tribunal Constitucional", "Conselho de Ministros", "Assembleia Nacional", "Supremo Tribunal"], resposta: 2, explicacao: "Assembleia Nacional." },
+  { pergunta: "Data de início da luta armada?", opcoes: ["4 de fevereiro de 1961", "11 de novembro de 1975", "1 de dezembro de 1976", "27 de maio de 1977"], resposta: 0, explicacao: "4 de fevereiro de 1961." },
+  { pergunta: "Por que 1975 é importante?", opcoes: ["Criação da ONU", "Independência de Portugal", "Fim da guerra civil", "Entrada na CPLP"], resposta: 1, explicacao: "Independência em 1975." },
+  { pergunta: "Desafios após a independência?", opcoes: ["Só estradas", "Guerra civil, deslocação, reconstrução e instituições", "Extinção de cidades", "Nenhum"], resposta: 1, explicacao: "Guerra civil e reconstrução." },
+  { pergunta: "O que é reconciliação nacional?", opcoes: ["Entrega do poder ao Exército", "Aproximação entre antigos adversários para fortalecer a paz", "Fim da moeda", "Divisão em dois Estados"], resposta: 1, explicacao: "Aproximação e recuperação da memória histórica." },
+  { pergunta: "De onde vem o nome «Angola»?", opcoes: ["De um rio do Sul", "Do título Ngola do Reino do Ndongo", "De um navegador", "De uma palavra umbundu"], resposta: 1, explicacao: "Do título Ngola." },
+  { pergunta: "Angola aderiu à CPLP em:", opcoes: ["1975", "1996, como fundador", "2002", "2010"], resposta: 1, explicacao: "1996, membro fundador." },
+  { pergunta: "O que é a SADC?", opcoes: ["Petrolífera", "Comunidade de Desenvolvimento da África Austral", "Tribunal", "Programa da CPLP"], resposta: 1, explicacao: "Comunidade de Desenvolvimento da África Austral." },
+  { pergunta: "Línguas nacionais de Angola?", opcoes: ["Inglês, francês e espanhol", "Umbundu, kimbundu, kikongo, chokwe, kwanyama e nganguela", "Árabe e swahili", "Afrikaans e zulu"], resposta: 1, explicacao: "Umbundu, kimbundu, kikongo, entre outras." },
+  { pergunta: "Línguas bantu em Angola pertencem a:", opcoes: ["Família europeia", "Família linguística bantu", "Línguas da costa", "Crioulos do português"], resposta: 1, explicacao: "Família linguística bantu." },
+  { pergunta: "Onde fica o deserto do Namibe?", opcoes: ["Nordeste", "Sudoeste, junto à costa atlântica", "Centro", "Norte"], resposta: 1, explicacao: "Sudoeste de Angola." },
+  { pergunta: "Welwitschia mirabilis é:", opcoes: ["Animal marinho", "Planta resistente do deserto do Namibe", "Árvore de Cabinda", "Ave migratória"], resposta: 1, explicacao: "Planta do deserto do Namibe." },
+  { pergunta: "Que rio dá nome à moeda?", opcoes: ["Zambeze", "Kwanza", "Okavango", "Cunene"], resposta: 1, explicacao: "Rio Kwanza." },
+  { pergunta: "Recursos além do petróleo?", opcoes: ["Só ouro e prata", "Diamantes, ferro, cobre, fosfatos e agricultura", "Só carvão", "Nenhum"], resposta: 1, explicacao: "Diamantes, ferro, cobre e fosfatos." },
+  { pergunta: "Corredor do Lobito é estratégico porque:", opcoes: ["Rota aérea", "Liga o porto ao interior da África Austral por caminho de ferro", "Estrada turística", "Fronteira"], resposta: 1, explicacao: "Liga o porto ao interior da África Austral." },
+  { pergunta: "Símbolos da bandeira?", opcoes: ["Catana e roda dentada representam luta e trabalho; estrela simboliza solidariedade e progresso", "Mapa", "Armas", "Cidades"], resposta: 0, explicacao: "Catana e roda dentada representam luta e trabalho." },
+  { pergunta: "Ponto mais alto?", opcoes: ["Morro do Moco (≈2620 m)", "Namuli", "Chela", "Lubango"], resposta: 0, explicacao: "Morro do Moco, Huambo." },
+  { pergunta: "Fronteiras de Angola?", opcoes: ["Namíbia, Zâmbia e RDC; Cabinda com o Congo", "África do Sul, Botsuana e Zimbabué", "Gabão e Guiné", "Só Namíbia"], resposta: 0, explicacao: "Namíbia, Zâmbia, RDC e Congo (Cabinda)." },
+  { pergunta: "Floresta tropical de Cabinda?", opcoes: ["Maiombe", "Leba", "Mavinga", "Não existe"], resposta: 0, explicacao: "Maiombe." },
+  { pergunta: "Religião oficial?", opcoes: ["Catolicismo", "Protestantismo", "Nenhuma; Angola é Estado laico", "Tradicionais"], resposta: 2, explicacao: "Angola é Estado laico." },
+  { pergunta: "Parlamento angolano:", opcoes: ["Conselho de Estado", "Assembleia Nacional", "Congresso", "Tribunal de Contas"], resposta: 1, explicacao: "Assembleia Nacional." },
+  { pergunta: "Importância da memória histórica?", opcoes: ["Celebrar datas", "Compreender a luta pela independência, os impactos da guerra e os caminhos de paz", "Obrigar a viver no interior", "Substituir educação"], resposta: 1, explicacao: "Compreender a história e os caminhos de paz." },
+  { pergunta: "Angola entrou na ONU em:", opcoes: ["1975", "1 de dezembro de 1976", "2002", "1977"], resposta: 1, explicacao: "1 de dezembro de 1976." },
+  { pergunta: "Caminho de Ferro de Benguela?", opcoes: ["Estrada nacional", "Linha ferroviária histórica do Lobito ao interior", "Aeroporto", "Metro"], resposta: 1, explicacao: "Linha ferroviária histórica." },
+  { pergunta: "Porto do Lobito é:", opcoes: ["Só pesca", "Um dos principais portos, entrada e saída de mercadorias", "Encerrado", "Militar"], resposta: 1, explicacao: "Um dos principais portos." },
+  { pergunta: "Onde vive a palanca-negra-gigante?", opcoes: ["Namibe", "Maiombe", "Cangandala, Malanje", "Chela"], resposta: 2, explicacao: "Cangandala, Malanje." },
+  { pergunta: "Dia dos Heróis Nacionais?", opcoes: ["11 de novembro", "17 de setembro", "4 de fevereiro", "1 de dezembro"], resposta: 1, explicacao: "17 de setembro (nascimento de Agostinho Neto)." },
+  { pergunta: "Cores da bandeira?", opcoes: ["Verde, branco e azul", "Vermelho, preto e amarelo", "Azul, branco e vermelho", "Verde, amarelo e preto"], resposta: 1, explicacao: "Vermelho, preto e amarelo." },
+  { pergunta: "Quando foi adotada a bandeira?", opcoes: ["11 de novembro de 1975", "2002", "1976", "1974"], resposta: 0, explicacao: "11 de novembro de 1975." },
+  { pergunta: "Quando foi adotado o hino?", opcoes: ["1961", "1975", "1992", "2002"], resposta: 1, explicacao: "1975." },
+  { pergunta: "Reino com Mbanza Kongo como capital?", opcoes: ["Ndongo", "Kongo", "Lunda", "Matamba"], resposta: 1, explicacao: "Reino do Kongo." },
+  { pergunta: "Mandatos presidenciais consecutivos?", opcoes: ["Um de sete anos", "Até dois de cinco anos", "Quatro de cinco anos", "Sem limite"], resposta: 1, explicacao: "Até dois de cinco anos." },
+  { pergunta: "O que é a Assembleia Nacional?", opcoes: ["Tribunal supremo", "Parlamento unicameral com 220 deputados", "Conselho", "Administradora da justiça"], resposta: 1, explicacao: "Parlamento unicameral com 220 deputados." },
+  { pergunta: "Autor da letra do hino?", opcoes: ["Rui Mingas", "Manuel Rui Monteiro (letra); Rui Mingas (música)", "Agostinho Neto", "Manuel Rui (letra e música)"], resposta: 1, explicacao: "Manuel Rui (letra) e Rui Mingas (música)." },
+  { pergunta: "Que organização substituiu a SADCC?", opcoes: ["SADC, em 1992", "CPLP", "UNITA", "ONU"], resposta: 0, explicacao: "SADC, em 1992." },
+  { pergunta: "Importância de Angola na SADC?", opcoes: ["Não participa", "Cooperação em comércio, transportes, energia e segurança", "Só defesa", "Dirige desde o início"], resposta: 1, explicacao: "Cooperação em várias áreas." },
+  { pergunta: "Órgãos de soberania?", opcoes: ["Presidente, Assembleia Nacional e Tribunais", "Presidente, Conselho de Ministros e CPLP", "Assembleia, Governo e FAA", "Presidente, Vice e Tribunal Constitucional"], resposta: 0, explicacao: "Presidente, Assembleia Nacional e Tribunais." },
+  { pergunta: "Chefe de Estado e do Executivo?", opcoes: ["Primeiro-ministro", "Presidente da República", "Presidente da Assembleia", "Vice-Presidente"], resposta: 1, explicacao: "Presidente da República." },
+  { pergunta: "Angola tem primeiro-ministro?", opcoes: ["Sim, da Assembleia", "Sim, o Vice-Presidente", "Não; o Presidente dirige o Executivo", "Sim, eleito"], resposta: 2, explicacao: "Não existe o cargo de primeiro-ministro." },
+  { pergunta: "Quem auxilia o Presidente no Executivo?", opcoes: ["Chefe do Estado-Maior", "Vice-Presidente, Ministros de Estado e Ministros", "Juízes do Constitucional", "Governadores"], resposta: 1, explicacao: "Vice-Presidente, Ministros de Estado e Ministros." },
+  { pergunta: "Vice-Presidente da República?", opcoes: ["Esperança da Costa", "Presidente da Assembleia", "PGR", "Presidente do Supremo"], resposta: 0, explicacao: "Esperança da Costa." },
+  { pergunta: "Como são escolhidos Presidente e Vice?", opcoes: ["Votação direta separada", "Lista do partido mais votado; nº 1 Presidente e nº 2 Vice", "Assembleia escolhe", "Sorteio"], resposta: 1, explicacao: "Cabeça de lista do partido mais votado." },
+  { pergunta: "O que é o Conselho de Ministros?", opcoes: ["Tribunal", "Órgão que auxilia o Presidente nas políticas gerais", "Assembleia de governadores", "Órgão de polícia"], resposta: 1, explicacao: "Auxilia o Presidente nas políticas gerais." },
+  { pergunta: "Composição do Conselho de Ministros?", opcoes: ["Deputados", "Presidente, Vice, Ministros de Estado e Ministros", "Juízes", "Governadores"], resposta: 1, explicacao: "Presidente, Vice, Ministros de Estado e Ministros." },
+  { pergunta: "Função dos ministérios?", opcoes: ["Cada um administra uma área e executa as políticas do Executivo", "Tribunais especializados", "Empresas públicas", "Províncias"], resposta: 0, explicacao: "Administram áreas da governação." },
+  { pergunta: "Como são eleitos os deputados?", opcoes: ["Nomeação do Presidente", "Sufrágio universal, direto e secreto, por listas e representação proporcional", "Sorteio", "Só militares"], resposta: 1, explicacao: "Sufrágio universal, direto e secreto." },
+  { pergunta: "Função dos Tribunais?", opcoes: ["Administram a justiça e protegem direitos", "Só passaportes", "Fazem parte do Governo", "Só trânsito"], resposta: 0, explicacao: "Administram a justiça." },
+  { pergunta: "Província mais a norte, separada do território?", opcoes: ["Zaire", "Uíge", "Cabinda", "Lunda Norte"], resposta: 2, explicacao: "Cabinda." }
+];
+
+const quizzes = {
+  policia: { titulo: "Quiz: Perguntas da Polícia", perguntas: perguntasPolicia },
+  cultura: { titulo: "Quiz: Cultura Geral de Angola", perguntas: perguntasCultura }
+};
+
+let quizAtual = null;
+let indice = 0;
+let pontos = 0;
+let respondida = false;
+let ultimoResultado = null;
+
+document.getElementById("badge-policia").textContent = "12 grátis · " + perguntasPolicia.length + " no total";
+document.getElementById("badge-cultura").textContent = "12 grátis · " + perguntasCultura.length + " no total";
+
+const $ = (id) => document.getElementById(id);
+
+function mostrarEcra(id) {
+  ["ecra-inicio","ecra-quiz","ecra-resultado","ecra-limite","ecra-auth","ecra-conta","ecra-admin"].forEach(e => $(e).classList.add("oculto"));
+  $(id).classList.remove("oculto");
+  atualizarBotaoChatEmail(id);
+  renderDadosPagamento();
+  if (id !== "ecra-quiz") pararVoz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function iniciarQuiz(tipo) {
+  if (!utilizadorAtual) { tipoPendente = tipo; mostrarAuth(); return; }
+  const quizCompleto = quizzes[tipo];
+  const acessoCompleto = !!utilizadorAtual.acessoCompleto;
+  quizAtual = Object.assign({}, quizCompleto, {
+    tipo: tipo,
+    perguntas: acessoCompleto ? quizCompleto.perguntas : quizCompleto.perguntas.slice(0, 12)
+  });
+  indice = 0; pontos = 0;
+  mostrarPergunta();
+  mostrarEcra("ecra-quiz");
+}
+
+function mostrarPergunta() {
+  respondida = false;
+  const perguntas = quizAtual.perguntas;
+  const p = perguntas[indice];
+  $("contador").textContent = "Pergunta " + (indice + 1) + " de " + perguntas.length;
+  $("barra").style.width = ((indice) / perguntas.length * 100) + "%";
+  $("pergunta").textContent = p.pergunta;
+  $("explicacao").classList.add("oculto");
+  $("explicacao").innerHTML = "";
+  $("btn-seguinte").disabled = true;
+  $("btn-seguinte").textContent = (indice === perguntas.length - 1) ? "Ver resultado" : "Seguinte →";
+  const opcoesEl = $("opcoes");
+  opcoesEl.innerHTML = "";
+  p.opcoes.forEach((texto, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opcao";
+    btn.textContent = texto;
+    btn.onclick = () => responder(i);
+    opcoesEl.appendChild(btn);
+  });
+  if (vozAtiva) falar(textoPergunta(p));
+}
+
+function responder(escolha) {
+  if (respondida) return;
+  respondida = true;
+  const p = quizAtual.perguntas[indice];
+  const botoes = document.querySelectorAll("#opcoes .opcao");
+  botoes.forEach(b => b.disabled = true);
+  if (escolha === p.resposta) { pontos++; botoes[escolha].classList.add("correta"); }
+  else { botoes[escolha].classList.add("errada"); botoes[p.resposta].classList.add("correta"); }
+  const expl = $("explicacao");
+  expl.innerHTML = "<strong>" + (escolha === p.resposta ? "✔ Correto! " : "✘ Errado. ") + "</strong>" + p.explicacao;
+  expl.classList.remove("oculto");
+  $("btn-seguinte").disabled = false;
+  if (vozAtiva) falar((escolha === p.resposta ? "Correto. " : "Errado. ") + p.explicacao);
+}
+
+function proximaPergunta() {
+  if (!respondida) return;
+  indice++;
+  if (indice < quizAtual.perguntas.length) mostrarPergunta();
+  else mostrarResultado();
+}
+
+function mostrarResultado() {
+  const total = quizAtual.perguntas.length;
+  const percentagem = Math.round((pontos / total) * 100);
+  $("barra").style.width = "100%";
+  $("pontuacao").textContent = pontos + " / " + total + "  (" + percentagem + "%)";
+  let mensagem;
+  if (percentagem >= 80) mensagem = "Excelente! Está muito bem preparado(a). Continue assim! 🎉";
+  else if (percentagem >= 50) mensagem = "Bom trabalho! Reveja as respostas erradas e tente novamente.";
+  else mensagem = "Não desista! Estude o material e volte a fazer o quiz. 💪";
+  $("mensagem").textContent = mensagem;
+  if (vozAtiva) falar("Pontuação: " + pontos + " em " + total + ". " + mensagem);
+  $("btn-repetir").onclick = () => iniciarQuiz(quizAtual.tipo);
+  const totalCompleto = quizzes[quizAtual.tipo].perguntas.length;
+  if (utilizadorAtual && !utilizadorAtual.acessoCompleto && total < totalCompleto) {
+    ultimoResultado = { tipo: quizAtual.tipo, pontos: pontos, total: total, percentagem: percentagem };
+    $("limite-pontuacao").textContent = pontos + " / " + total + "  (" + percentagem + "%)";
+    mostrarEcra("ecra-limite");
+    return;
+  }
+  mostrarEcra("ecra-resultado");
+}
+
+function textoPagamentoConfig() {
+  let cfg = {};
+  try { const g = localStorage.getItem("quizAngola_configPagamento"); if (g) cfg = JSON.parse(g) || {}; } catch (e) {}
+  if (!cfg || typeof cfg !== "object" || !Object.keys(cfg).length) cfg = lerConfigPagamento() || {};
+  const linhas = [];
+  if (cfg.preco !== undefined && cfg.preco !== "" && Number.isFinite(Number(cfg.preco))) {
+    linhas.push("Preço: " + Number(cfg.preco).toLocaleString("pt-AO") + " AOA");
+  }
+  if (cfg.iban) linhas.push("IBAN: " + String(cfg.iban).trim());
+  if (cfg.paypayEntidade) linhas.push("PayPay entidade: " + cfg.paypayEntidade);
+  if (cfg.paypayReferencia) linhas.push("PayPay ref: " + cfg.paypayReferencia);
+  if (cfg.unitelEntidade) linhas.push("Unitel entidade: " + cfg.unitelEntidade);
+  if (cfg.unitelReferencia) linhas.push("Unitel ref: " + cfg.unitelReferencia);
+  if (!linhas.length) linhas.push("Pagamento ainda não configurado.");
+  return "\nDados de pagamento:\n" + linhas.join("\n") + "\n";
+}
+
+function solicitarPagamentoEmail() {
+  if (!utilizadorAtual || isAdmin(utilizadorAtual)) return;
+  const nome = String(utilizadorAtual.nome || "Utilizador");
+  const numero = "+244 " + formatarNumero(String(utilizadorAtual.numero || ""));
+  const assunto = "Pedido de pagamento - " + nome;
+  let corpo = "Olá, terminei as 12 perguntas gratuitas.\n\nNome: " + nome + "\nNúmero: " + numero + "\n";
+  if (ultimoResultado && quizzes[ultimoResultado.tipo]) {
+    corpo += "Quiz: " + quizzes[ultimoResultado.tipo].titulo + "\nPontuação: " + ultimoResultado.pontos + "/" + ultimoResultado.total + "\n";
+  }
+  corpo += "\nMensagem: ";
+  window.location.href = "mailto:netn6436@gmail.com?subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(corpo);
+}
+
+// ============================================================
+// CONSTANTES — URL do Firebase Realtime Database (treinamentopolicia)
+// ============================================================
+const CHAVE_UTILIZADORES = "quizAngola_utilizadores";
+const CHAVE_SESSAO = "quizAngola_sessao";
+const CHAVE_CONFIG_PAGAMENTO = "quizAngola_configPagamento";
+const FIREBASE_DATABASE_URL = "https://treinamentopolicia-default-rtdb.firebaseio.com";
+const FIREBASE_CONFIG_URL = FIREBASE_DATABASE_URL + "/configPagamento.json";
+const FIREBASE_USERS_URL = FIREBASE_DATABASE_URL + "/utilizadores.json";
+const FIREBASE_POLL_MS = 20000;
+const ADMIN_NUM = "949097324";
+const ADMIN_SENHA = "199319931993";
+
+let firebaseConfigListener = null;
+let firebaseUsersListener = null;
+let memoriaConfigPagamento = {};
+let memoriaUtilizadores = [];
+let utilizadorAtual = null;
+let tipoPendente = null;
+let modoAuth = "registo";
+let ultimoSyncFirebase = null;
+
+function lerUtilizadores() {
+  try {
+    const v = localStorage.getItem(CHAVE_UTILIZADORES);
+    return v ? JSON.parse(v) : memoriaUtilizadores;
+  } catch (e) { return memoriaUtilizadores; }
+}
+
+function guardarUtilizadoresLocal(lista) {
+  memoriaUtilizadores = lista;
+  try { localStorage.setItem(CHAVE_UTILIZADORES, JSON.stringify(lista)); } catch (e) {}
+}
+
+async function sincronizarUtilizadorFirebase(u) {
+  if (!u || !u.numero) return false;
+  const url = FIREBASE_DATABASE_URL + "/utilizadores/" + encodeURIComponent(u.numero) + ".json";
+  try {
+    const r = await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(u)
+    });
+    if (!r.ok) {
+      console.warn("[Firebase] PUT /utilizadores/" + u.numero + ".json → HTTP " + r.status);
+      return false;
+    }
+    console.log("[Firebase] ✅ Utilizador sincronizado:", u.numero, "acessoCompleto:", !!u.acessoCompleto);
+    return true;
+  } catch (e) {
+    console.warn("[Firebase] ❌ Erro PUT utilizador:", e);
+    return false;
+  }
+}
+
+async function sincronizarUtilizadoresFirebase(lista) {
+  const arr = lista || lerUtilizadores();
+  let ok = 0, fail = 0;
+  for (const u of arr) {
+    const r = await sincronizarUtilizadorFirebase(u);
+    if (r) ok++; else fail++;
+  }
+  console.log("[Firebase] Sincronização em lote:", ok, "OK,", fail, "falhas");
+}
+
+function guardarSessao(u) {
+  utilizadorAtual = u;
+  try {
+    if (u) localStorage.setItem(CHAVE_SESSAO, u.numero);
+    else localStorage.removeItem(CHAVE_SESSAO);
+  } catch (e) {}
+  actualizarSessaoUI();
+}
+
+function carregarSessao() {
+  try {
+    const numero = localStorage.getItem(CHAVE_SESSAO);
+    if (numero) {
+      const u = lerUtilizadores().find(x => x.numero === numero);
+      if (u) utilizadorAtual = u;
+    }
+  } catch (e) {}
+  actualizarSessaoUI();
+}
+
+function atualizarBotaoChatEmail(idEcra) {
+  const botao = $("botao-chat-email");
+  if (!botao) return;
+  const ecraAuth = idEcra ? idEcra === "ecra-auth" : !$("ecra-auth").classList.contains("oculto");
+  botao.classList.toggle("visivel", !!utilizadorAtual && !isAdmin(utilizadorAtual) && !ecraAuth);
+}
+
+function actualizarSessaoUI() {
+  atualizarBotaoChatEmail();
+  if (utilizadorAtual) {
+    $("sessao-nome").textContent = "Sessão iniciada: " + utilizadorAtual.nome;
+    $("sessao").classList.remove("oculto");
+    $("atalho-admin").classList.toggle("oculto", !isAdmin(utilizadorAtual));
+  } else {
+    $("sessao").classList.add("oculto");
+    $("atalho-admin").classList.add("oculto");
+  }
+}
+
+function normalizarNumero(texto) {
+  let s = texto.replace(/[\s\-]/g, "");
+  if (s.startsWith("+244")) s = s.slice(4);
+  else if (s.startsWith("00244")) s = s.slice(5);
+  return s;
+}
+function numeroValido(s) { return /^9\d{8}$/.test(s); }
+
+function aplicarModoAuth() {
+  const reg = modoAuth === "registo";
+  $("auth-titulo").textContent = reg ? "Criar conta" : "Entrar";
+  $("auth-sub").textContent = reg ? "Registe-se para poder usar os quizzes." : "Introduza o seu número e senha para continuar.";
+  $("campo-nome").classList.toggle("oculto", !reg);
+  $("auth-btn").textContent = reg ? "Registar e continuar" : "Entrar";
+  $("auth-troca").textContent = reg ? "Já tenho conta — entrar" : "Não tenho conta — registar";
+}
+
+function mostrarAuth() {
+  modoAuth = "registo";
+  aplicarModoAuth();
+  $("auth-nome").value = ""; $("auth-numero").value = ""; $("auth-senha").value = "";
+  $("auth-erro").classList.add("oculto");
+  mostrarEcra("ecra-auth");
+}
+
+function alternarAuth() {
+  modoAuth = modoAuth === "registo" ? "login" : "registo";
+  $("auth-erro").classList.add("oculto");
+  aplicarModoAuth();
+}
+
+function mostrarErroAuth(msg) {
+  $("auth-erro").textContent = msg;
+  $("auth-erro").classList.remove("oculto");
+}
+
+async function submeterAuth() {
+  const nome = $("auth-nome").value.trim();
+  const num = normalizarNumero($("auth-numero").value.trim());
+  const senha = $("auth-senha").value;
+
+  if (modoAuth === "registo") {
+    if (nome.length < 3) return mostrarErroAuth("Introduza o nome completo (mínimo 3 letras).");
+    if (!numeroValido(num)) return mostrarErroAuth("Número inválido: 9 dígitos, começando por 9.");
+    if (senha.length < 4) return mostrarErroAuth("Senha mínima de 4 caracteres.");
+    const lista = lerUtilizadores();
+    if (lista.some(u => u.numero === num)) return mostrarErroAuth("Este número já está registado.");
+    const novo = { nome: nome, numero: num, senha: senha };
+    guardarUtilizadoresLocal(lista.concat([novo]));
+    guardarSessao(novo);
+    $("auth-btn").disabled = true;
+    $("auth-btn").textContent = "A sincronizar...";
+    const ok = await sincronizarUtilizadorFirebase(novo);
+    $("auth-btn").disabled = false;
+    $("auth-btn").textContent = "Registar e continuar";
+    if (!ok) console.warn("[Firebase] Registo local OK, mas falhou sincronização remota.");
+  } else {
+    if (!numeroValido(num)) return mostrarErroAuth("Número inválido.");
+    if (num === ADMIN_NUM && senha === ADMIN_SENHA) {
+      const admin = lerUtilizadores().find(x => x.numero === ADMIN_NUM && x.admin === true);
+      if (!admin) return mostrarErroAuth("Conta administrativa não encontrada.");
+      guardarSessao(admin);
+    } else {
+      const u = lerUtilizadores().find(x => x.numero === num);
+      if (!u || u.senha !== senha || u.admin) return mostrarErroAuth("Número ou senha incorretos.");
+      guardarSessao(u);
+    }
+  }
+
+  $("auth-erro").classList.add("oculto");
+  if (isAdmin(utilizadorAtual)) { tipoPendente = null; mostrarAdmin(); return; }
+  if (tipoPendente) { const t = tipoPendente; tipoPendente = null; iniciarQuiz(t); }
+  else mostrarConta();
+}
+
+function terminarSessao() { guardarSessao(null); voltarInicio(); }
+
+let vozAtiva = true;
+let vozPT = null;
+const suportaVoz = ("speechSynthesis" in window);
+
+function escolherVozPT() {
+  if (!suportaVoz) return;
+  const vs = speechSynthesis.getVoices();
+  vozPT = vs.find(v => /^pt-AO/i.test(v.lang)) || vs.find(v => /^pt-PT/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null;
+}
+
+if (suportaVoz) { escolherVozPT(); speechSynthesis.onvoiceschanged = escolherVozPT; }
+else { $("btn-ouvir").classList.add("oculto"); $("btn-voz").classList.add("oculto"); }
+
+function falar(texto) {
+  if (!suportaVoz) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  if (vozPT) { u.voice = vozPT; u.lang = vozPT.lang; } else { u.lang = "pt-PT"; }
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+function pararVoz() { if (suportaVoz) speechSynthesis.cancel(); }
+function textoPergunta(p) {
+  let t = p.pergunta + ". ";
+  p.opcoes.forEach((o, i) => { t += "Opção " + "ABCD"[i] + ": " + o + ". "; });
+  return t;
+}
+function ouvirPergunta() { if (quizAtual) falar(textoPergunta(quizAtual.perguntas[indice])); }
+function alternarVoz() {
+  vozAtiva = !vozAtiva;
+  if (!vozAtiva) pararVoz();
+  const b = $("btn-voz");
+  b.textContent = vozAtiva ? "Voz ligada" : "Voz desligada";
+  b.setAttribute("aria-pressed", vozAtiva ? "true" : "false");
+}
+
+function formatarNumero(n) { return n.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3"); }
+
+function abrirEmailAdministracao() {
+  if (!utilizadorAtual || isAdmin(utilizadorAtual)) return;
+  const nome = String(utilizadorAtual.nome || "Utilizador");
+  const numero = "+244 " + formatarNumero(String(utilizadorAtual.numero || ""));
+  const assunto = "Contacto pelo site - " + nome;
+  const extraPag = utilizadorAtual.acessoCompleto ? "" : textoPagamentoConfig();
+  const corpo = "Olá, gostaria de falar com a administração.\n\nNome: " + nome + "\nNúmero: " + numero + "\n" + extraPag + "\nMensagem: ";
+  window.location.href = "mailto:netn6436@gmail.com?subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(corpo);
+}
+
+function mostrarConta() {
+  if (!utilizadorAtual) return mostrarAuth();
+  if (isAdmin(utilizadorAtual)) return mostrarAdmin();
+  $("conta-titulo").textContent = "Olá, " + utilizadorAtual.nome + "!";
+  $("conta-dados").textContent = "Número: +244 " + formatarNumero(utilizadorAtual.numero);
+  actualizarPainelPagamento();
+  mostrarEcra("ecra-conta");
+}
+
+function voltarConta() { if (utilizadorAtual) mostrarConta(); else voltarInicio(); }
+
+function isAdmin(u) { return !!(u && u.numero === ADMIN_NUM && u.admin === true); }
+
+function garantirAdmin() {
+  const lista = lerUtilizadores();
+  const idx = lista.findIndex(u => u.numero === ADMIN_NUM);
+  const admin = { nome: "Administração", numero: ADMIN_NUM, senha: ADMIN_SENHA, admin: true };
+  if (idx === -1) lista.unshift(admin);
+  else lista[idx] = Object.assign({}, lista[idx], admin);
+  guardarUtilizadoresLocal(lista);
+}
+
+function formatarData(iso) {
+  try { return new Date(iso).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+  catch (e) { return ""; }
+}
+
+function actualizarPainelPagamento() {
+  if (!utilizadorAtual || isAdmin(utilizadorAtual)) return;
+  const pedido = utilizadorAtual.pedidoPagamento;
+  const estado = $("pagamento-estado");
+  const form = $("form-pagamento");
+  if (utilizadorAtual.acessoCompleto) {
+    estado.textContent = "Pagamento aprovado: acesso completo desbloqueado. Obrigado!";
+    form.classList.add("oculto");
+  } else if (pedido && pedido.estado === "pendente") {
+    estado.textContent = "Pedido enviado e a aguardar análise do administrador.";
+    form.classList.add("oculto");
+  } else if (pedido && pedido.estado === "rejeitado") {
+    estado.textContent = "O pedido anterior foi rejeitado. Confira os dados e envie um novo.";
+    form.classList.remove("oculto");
+  } else {
+    estado.textContent = "Acesso atual: 12 perguntas gratuitas por quiz.";
+    form.classList.remove("oculto");
+  }
+}
+
+async function enviarPedidoPagamento() {
+  if (!utilizadorAtual || isAdmin(utilizadorAtual)) return mostrarAuth();
+  if (utilizadorAtual.acessoCompleto) return actualizarPainelPagamento();
+  const valor = Number($("pagamento-valor").value);
+  const referencia = $("pagamento-referencia").value.trim();
+  if (!Number.isFinite(valor) || valor <= 0) return alert("Introduza o valor pago (AOA).");
+  if (referencia.length < 4) return alert("Referência mínima de 4 caracteres.");
+  const lista = lerUtilizadores();
+  const idx = lista.findIndex(u => u.numero === utilizadorAtual.numero && !u.admin);
+  if (idx < 0) return alert("Conta não encontrada. Inicie sessão novamente.");
+  lista[idx].pedidoPagamento = {
+    valorAOA: valor,
+    referencia: referencia.slice(0, 500),
+    estado: "pendente",
+    enviadoEm: new Date().toISOString()
+  };
+  guardarUtilizadoresLocal(lista);
+  utilizadorAtual = lista[idx];
+  await sincronizarUtilizadorFirebase(lista[idx]);
+  $("pagamento-valor").value = "";
+  $("pagamento-referencia").value = "";
+  actualizarPainelPagamento();
+}
+
+function lerConfigPagamento() {
+  try {
+    const v = localStorage.getItem(CHAVE_CONFIG_PAGAMENTO);
+    return v ? JSON.parse(v) : memoriaConfigPagamento;
+  } catch (e) { return memoriaConfigPagamento; }
+}
+
+function aplicarConfigPagamento(cfg) {
+  const dados = cfg && typeof cfg === "object" ? cfg : {};
+  memoriaConfigPagamento = dados;
+  try { localStorage.setItem(CHAVE_CONFIG_PAGAMENTO, JSON.stringify(dados)); } catch (e) {}
+  renderDadosPagamento();
+  const campos = ["cfg-preco","cfg-iban","cfg-paypay-entidade","cfg-paypay-ref","cfg-unitel-entidade","cfg-unitel-ref"];
+  const estaEditando = campos.some(id => document.activeElement === $(id));
+  if (utilizadorAtual && isAdmin(utilizadorAtual) && !$("ecra-admin").classList.contains("oculto") && !estaEditando) {
+    carregarConfigPagamentoAdmin();
+  }
+}
+
+function renderDadosPagamento() {
+  const cfg = lerConfigPagamento() || {};
+  const linhas = [];
+  if (cfg.preco !== undefined && cfg.preco !== "" && !isNaN(Number(cfg.preco))) {
+    linhas.push(["Valor", Number(cfg.preco).toLocaleString("pt-PT") + " AOA"]);
+  }
+  if (cfg.iban) linhas.push(["IBAN", cfg.iban]);
+  if (cfg.paypayEntidade) linhas.push(["PayPay entidade", cfg.paypayEntidade]);
+  if (cfg.paypayReferencia) linhas.push(["PayPay referência", cfg.paypayReferencia]);
+  if (cfg.unitelEntidade) linhas.push(["Unitel entidade", cfg.unitelEntidade]);
+  if (cfg.unitelReferencia) linhas.push(["Unitel referência", cfg.unitelReferencia]);
+
+  ["dados-pagamento-conta","dados-pagamento-limite"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.innerHTML = "";
+    if (!linhas.length) return;
+    const h = document.createElement("h4");
+    h.textContent = "Dados para pagamento";
+    el.appendChild(h);
+    linhas.forEach(par => {
+      const p = document.createElement("div");
+      p.className = "linha-pag";
+      const r = document.createElement("strong");
+      r.textContent = par[0] + ": ";
+      p.appendChild(r);
+      p.appendChild(document.createTextNode(par[1]));
+      el.appendChild(p);
+    });
+  });
+}
+
+function carregarConfigPagamentoAdmin() {
+  const cfg = lerConfigPagamento() || {};
+  $("cfg-preco").value = cfg.preco !== undefined ? cfg.preco : "";
+  $("cfg-iban").value = cfg.iban || "";
+  $("cfg-paypay-entidade").value = cfg.paypayEntidade || "";
+  $("cfg-paypay-ref").value = cfg.paypayReferencia || "";
+  $("cfg-unitel-entidade").value = cfg.unitelEntidade || "";
+  $("cfg-unitel-ref").value = cfg.unitelReferencia || "";
+  $("cfg-estado").textContent = "";
+}
+
+async function carregarConfigPagamentoFirebase() {
+  try {
+    const r = await fetch(FIREBASE_CONFIG_URL, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const dados = await r.json();
+    if (dados && typeof dados === "object") aplicarConfigPagamento(dados);
+    ultimoSyncFirebase = new Date();
+    atualizarStatusFirebase(true);
+  } catch (e) {
+    console.warn("[Firebase] Config:", e);
+    atualizarStatusFirebase(false, e.message);
+  }
+}
+
+async function guardarConfigPagamentoFirebase(cfg) {
+  try {
+    const r = await fetch(FIREBASE_CONFIG_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cfg)
+    });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+async function carregarUtilizadoresFirebase() {
+  try {
+    const r = await fetch(FIREBASE_USERS_URL, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const dados = await r.json();
+    aplicarUtilizadoresFirebase(dados);
+    ultimoSyncFirebase = new Date();
+    atualizarStatusFirebase(true);
+  } catch (e) {
+    console.warn("[Firebase] Utilizadores:", e);
+    atualizarStatusFirebase(false, e.message);
+  }
+}
+
+function aplicarUtilizadoresFirebase(obj) {
+  const lista = [];
+  if (obj && typeof obj === "object") {
+    for (const k of Object.keys(obj)) {
+      const u = obj[k];
+      if (u && typeof u === "object") {
+        lista.push(Object.assign({}, u, { numero: u.numero || k }));
+      }
+    }
+  }
+  if (!lista.some(u => u.numero === ADMIN_NUM && u.admin === true)) {
+    lista.unshift({ nome: "Administração", numero: ADMIN_NUM, senha: ADMIN_SENHA, admin: true });
+  }
+  guardarUtilizadoresLocal(lista);
+  console.log("[Firebase] Utilizadores recebidos:", lista.length);
+
+  if (utilizadorAtual && utilizadorAtual.numero) {
+    const atual = lista.find(x => x.numero === utilizadorAtual.numero);
+    if (atual) {
+      utilizadorAtual = atual;
+      actualizarSessaoUI();
+      if (isAdmin(atual) && !$("ecra-admin").classList.contains("oculto")) renderAdmin();
+      else if (!isAdmin(atual) && !$("ecra-conta").classList.contains("oculto")) actualizarPainelPagamento();
+    }
+  }
+}
+
+function atualizarStatusFirebase(ok, msg) {
+  const el = $("firebase-status");
+  if (!el) return;
+  const hora = new Date().toLocaleTimeString("pt-PT");
+  if (ok) {
+    el.className = "status-firebase ok";
+    el.textContent = "✅ Última sincronização bem-sucedida: " + hora;
+  } else {
+    el.className = "status-firebase erro";
+    el.textContent = "❌ Falha (" + hora + "): " + (msg || "erro desconhecido");
+  }
+}
+
+async function diagnosticarFirebase() {
+  const el = $("firebase-status");
+  el.className = "status-firebase";
+  el.textContent = "A testar ligação ao Firebase...";
+  const resultados = [];
+  try {
+    const r1 = await fetch(FIREBASE_USERS_URL, { cache: "no-store" });
+    resultados.push("Utilizadores: HTTP " + r1.status);
+  } catch (e) { resultados.push("Utilizadores: ❌ " + e.message); }
+  try {
+    const r2 = await fetch(FIREBASE_CONFIG_URL, { cache: "no-store" });
+    resultados.push("Config: HTTP " + r2.status);
+  } catch (e) { resultados.push("Config: ❌ " + e.message); }
+  const todosOk = resultados.every(x => x.indexOf("200") !== -1);
+  el.className = "status-firebase " + (todosOk ? "ok" : "erro");
+  el.textContent = (todosOk ? "✅ " : "⚠️ ") + resultados.join(" · ");
+}
+
+async function forcarSincronizacaoFirebase() {
+  await carregarConfigPagamentoFirebase();
+  await carregarUtilizadoresFirebase();
+  renderAdmin();
+}
+
+function iniciarSincronizacaoFirebase() {
+  const urlEl = $("fb-url");
+  if (urlEl) urlEl.textContent = FIREBASE_DATABASE_URL;
+  console.log("[Firebase] URL:", FIREBASE_DATABASE_URL);
+  console.log("[Firebase] Users:", FIREBASE_USERS_URL);
+  console.log("[Firebase] Config:", FIREBASE_CONFIG_URL);
+
+  carregarConfigPagamentoFirebase();
+  carregarUtilizadoresFirebase();
+
+  if (window.EventSource) {
+    try {
+      firebaseConfigListener = new EventSource(FIREBASE_CONFIG_URL);
+      const onConfig = (e) => {
+        try {
+          const p = JSON.parse(e.data);
+          if (p && p.path === "/" && p.data) aplicarConfigPagamento(p.data);
+          else carregarConfigPagamentoFirebase();
+        } catch (err) { carregarConfigPagamentoFirebase(); }
+      };
+      firebaseConfigListener.addEventListener("put", onConfig);
+      firebaseConfigListener.addEventListener("patch", onConfig);
+    } catch (e) { console.warn("EventSource config:", e); }
+
+    try {
+      firebaseUsersListener = new EventSource(FIREBASE_USERS_URL);
+      const onUsers = (e) => {
+        try {
+          const p = JSON.parse(e.data);
+          if (p && p.path === "/") aplicarUtilizadoresFirebase(p.data || {});
+          else carregarUtilizadoresFirebase();
+        } catch (err) { carregarUtilizadoresFirebase(); }
+      };
+      firebaseUsersListener.addEventListener("put", onUsers);
+      firebaseUsersListener.addEventListener("patch", onUsers);
+    } catch (e) { console.warn("EventSource users:", e); }
+  }
+
+  setInterval(carregarConfigPagamentoFirebase, FIREBASE_POLL_MS);
+  setInterval(carregarUtilizadoresFirebase, FIREBASE_POLL_MS);
+}
+
+function mostrarAdmin() {
+  if (!utilizadorAtual || !isAdmin(utilizadorAtual)) return;
+  carregarConfigPagamentoAdmin();
+  renderAdmin();
+  mostrarEcra("ecra-admin");
+  carregarUtilizadoresFirebase();
+  carregarConfigPagamentoFirebase();
+}
+
+function renderAdmin() {
+  if (!utilizadorAtual || !isAdmin(utilizadorAtual)) return;
+  const lista = lerUtilizadores();
+  const utilizadores = lista.filter(u => !u.admin);
+  const filtro = ($("admin-pesquisa").value || "").trim().toLowerCase();
+  const filtrados = utilizadores.filter(u => {
+    if (!filtro) return true;
+    return String(u.nome || "").toLowerCase().indexOf(filtro) !== -1 || String(u.numero || "").indexOf(filtro) !== -1;
+  });
+  if ($("admin-total")) $("admin-total").textContent = String(utilizadores.length);
+  if ($("admin-encontrados")) $("admin-encontrados").textContent = String(filtrados.length);
+
+  const ul = $("admin-lista");
+  ul.innerHTML = "";
+  if (!filtrados.length) {
+    const li = document.createElement("li");
+    li.className = "item-lista";
+    li.textContent = "Nenhum utilizador encontrado.";
+    ul.appendChild(li);
+  } else {
+    filtrados.forEach(u => {
+      const li = document.createElement("li");
+      li.className = "item-lista";
+      const dados = document.createElement("div");
+      dados.className = "admin-dados";
+      const nomeEl = document.createElement("strong");
+      nomeEl.textContent = u.nome || "(sem nome)";
+      dados.appendChild(nomeEl);
+      dados.appendChild(document.createElement("br"));
+      dados.appendChild(document.createTextNode("+244 " + formatarNumero(String(u.numero || ""))));
+      if (u.acessoCompleto) {
+        dados.appendChild(document.createElement("br"));
+        const span = document.createElement("span");
+        span.style.color = "var(--verde)";
+        span.style.fontWeight = "700";
+        span.textContent = "✔ Acesso completo";
+        dados.appendChild(span);
+      }
+      li.appendChild(dados);
+      const acoes = document.createElement("div");
+      acoes.style.display = "flex";
+      acoes.style.gap = "8px";
+      const btn = document.createElement("button");
+      btn.className = (u.acessoCompleto ? "btn-secundario" : "btn-principal") + " btn-pequeno";
+      btn.type = "button";
+      btn.textContent = u.acessoCompleto ? "Remover acesso" : "Dar acesso";
+      btn.onclick = () => alterarAcesso(u.numero, !u.acessoCompleto);
+      acoes.appendChild(btn);
+      li.appendChild(acoes);
+      ul.appendChild(li);
+    });
+  }
+
+  const pagUl = $("admin-pagamentos");
+  pagUl.innerHTML = "";
+  const pendentes = utilizadores.filter(u => u.pedidoPagamento && u.pedidoPagamento.estado === "pendente");
+  if (!pendentes.length) {
+    const li = document.createElement("li");
+    li.className = "item-lista";
+    li.textContent = "Não há pedidos pendentes.";
+    pagUl.appendChild(li);
+  } else {
+    pendentes.forEach(u => {
+      const p = u.pedidoPagamento;
+      const li = document.createElement("li");
+      li.className = "item-lista";
+      const dados = document.createElement("div");
+      dados.className = "admin-dados";
+      const nomeEl = document.createElement("strong");
+      nomeEl.textContent = u.nome || "(sem nome)";
+      dados.appendChild(nomeEl);
+      dados.appendChild(document.createElement("br"));
+      dados.appendChild(document.createTextNode("+244 " + formatarNumero(String(u.numero || ""))));
+      dados.appendChild(document.createElement("br"));
+      dados.appendChild(document.createTextNode("Valor: " + Number(p.valorAOA || 0).toLocaleString("pt-PT") + " AOA"));
+      dados.appendChild(document.createElement("br"));
+      dados.appendChild(document.createTextNode("Ref: " + (p.referencia || "")));
+      dados.appendChild(document.createElement("br"));
+      dados.appendChild(document.createTextNode("Enviado: " + formatarData(p.enviadoEm)));
+      li.appendChild(dados);
+      const acoes = document.createElement("div");
+      acoes.style.display = "flex";
+      acoes.style.gap = "8px";
+      const btnA = document.createElement("button");
+      btnA.className = "btn-principal btn-pequeno";
+      btnA.type = "button";
+      btnA.textContent = "Aprovar";
+      btnA.onclick = () => aprovarPedido(u.numero);
+      const btnR = document.createElement("button");
+      btnR.className = "btn-secundario btn-pequeno";
+      btnR.type = "button";
+      btnR.textContent = "Rejeitar";
+      btnR.onclick = () => rejeitarPedido(u.numero);
+      acoes.appendChild(btnA);
+      acoes.appendChild(btnR);
+      li.appendChild(acoes);
+      pagUl.appendChild(li);
+    });
+  }
+}
+
+async function alterarAcesso(numero, valor) {
+  const lista = lerUtilizadores();
+  const idx = lista.findIndex(u => u.numero === numero && !u.admin);
+  if (idx < 0) return;
+  lista[idx].acessoCompleto = !!valor;
+  if (valor && lista[idx].pedidoPagamento) lista[idx].pedidoPagamento.estado = "aprovado";
+  guardarUtilizadoresLocal(lista);
+  if (utilizadorAtual && utilizadorAtual.numero === numero) utilizadorAtual = lista[idx];
+  await sincronizarUtilizadorFirebase(lista[idx]);
+  renderAdmin();
+}
+
+async function aprovarPedido(numero) {
+  const lista = lerUtilizadores();
+  const idx = lista.findIndex(u => u.numero === numero && !u.admin);
+  if (idx < 0) return;
+  lista[idx].acessoCompleto = true;
+  if (lista[idx].pedidoPagamento) lista[idx].pedidoPagamento.estado = "aprovado";
+  guardarUtilizadoresLocal(lista);
+  await sincronizarUtilizadorFirebase(lista[idx]);
+  renderAdmin();
+}
+
+async function rejeitarPedido(numero) {
+  const lista = lerUtilizadores();
+  const idx = lista.findIndex(u => u.numero === numero && !u.admin);
+  if (idx < 0) return;
+  if (lista[idx].pedidoPagamento) lista[idx].pedidoPagamento.estado = "rejeitado";
+  guardarUtilizadoresLocal(lista);
+  await sincronizarUtilizadorFirebase(lista[idx]);
+  renderAdmin();
+}
+
+async function guardarConfigPagamento() {
+  if (!utilizadorAtual || !isAdmin(utilizadorAtual)) return;
+  const precoTexto = $("cfg-preco").value.trim();
+  if (precoTexto !== "" && (isNaN(Number(precoTexto)) || Number(precoTexto) < 0)) {
+    alert("Valor inválido em kwanzas.");
+    return;
+  }
+  const cfg = {
+    preco: precoTexto === "" ? "" : Number(precoTexto),
+    iban: $("cfg-iban").value.trim(),
+    paypayEntidade: $("cfg-paypay-entidade").value.trim(),
+    paypayReferencia: $("cfg-paypay-ref").value.trim(),
+    unitelEntidade: $("cfg-unitel-entidade").value.trim(),
+    unitelReferencia: $("cfg-unitel-ref").value.trim()
+  };
+  memoriaConfigPagamento = cfg;
+  try { localStorage.setItem(CHAVE_CONFIG_PAGAMENTO, JSON.stringify(cfg)); } catch (e) {}
+  renderDadosPagamento();
+  $("cfg-estado").textContent = "A guardar no Firebase...";
+  const ok = await guardarConfigPagamentoFirebase(cfg);
+  if (ok) $("cfg-estado").textContent = "✅ Guardado no Firebase (visível a todos).";
+  else $("cfg-estado").textContent = "⚠️ Guardado localmente. Firebase recusou (verifique regras de escrita).";
+}
+
+function voltarInicio() { mostrarEcra("ecra-inicio"); }
+
+garantirAdmin();
+carregarSessao();
+iniciarSincronizacaoFirebase();
+</script>
+</body>
+</html>
